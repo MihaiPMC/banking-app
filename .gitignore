@@ -17,7 +17,7 @@ target/
 .idea
 *.iws
 *.iml
-*.ipr
+*.iprpai
 
 ### NetBeans ###
 /nbproject/private/
@@ -34,4 +34,3 @@ build/
 
 ### Sensitive config ###
 src/main/resources/application.properties
-
