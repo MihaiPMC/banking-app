@@ -1,6 +1,5 @@
 package paoj.banking_app.service;
 
-import org.springframework.stereotype.Service;
 import paoj.banking_app.enums.TipTranzactie;
 import paoj.banking_app.model.*;
 
@@ -12,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
-@Service
 public class ContService
 {
     private Map<String, Cont> conturi;

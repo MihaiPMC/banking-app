@@ -1,13 +1,11 @@
 package paoj.banking_app.service;
 
-import org.springframework.stereotype.Service;
 import paoj.banking_app.model.Client;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-@Service
 public class ClientService
 {
     private List<Client> clienti;

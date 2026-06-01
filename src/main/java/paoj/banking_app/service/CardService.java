@@ -1,6 +1,5 @@
 package paoj.banking_app.service;
 
-import org.springframework.stereotype.Service;
 import paoj.banking_app.enums.StatusCard;
 import paoj.banking_app.enums.TipTranzactie;
 import paoj.banking_app.model.*;
@@ -13,7 +12,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
 
-@Service
 public class CardService
 {
     private Map<String, Card> carduri;

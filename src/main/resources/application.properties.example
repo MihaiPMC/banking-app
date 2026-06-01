@@ -1,5 +1,0 @@
-spring.application.name=banking-app
-
-spring.datasource.url=jdbc:postgresql://<host>:<port>/postgres
-spring.datasource.username=<username>
-spring.datasource.password=<password>

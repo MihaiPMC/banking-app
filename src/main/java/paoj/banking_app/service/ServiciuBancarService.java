@@ -1,13 +1,11 @@
 package paoj.banking_app.service;
 
-import org.springframework.stereotype.Service;
 import paoj.banking_app.enums.TipServiciu;
 import paoj.banking_app.model.Client;
 import paoj.banking_app.model.ServiciuBancar;
 
 import java.util.TreeMap;
 
-@Service
 public class ServiciuBancarService
 {
     private TreeMap<String, ServiciuBancar> serviciiDisponibile;

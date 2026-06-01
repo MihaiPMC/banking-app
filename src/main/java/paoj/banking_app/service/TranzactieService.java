@@ -1,6 +1,5 @@
 package paoj.banking_app.service;
 
-import org.springframework.stereotype.Service;
 import paoj.banking_app.enums.TipTranzactie;
 import paoj.banking_app.model.Tranzactie;
 
@@ -9,7 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeSet;
 
-@Service
 public class TranzactieService
 {
     private TreeSet<Tranzactie> tranzactii;

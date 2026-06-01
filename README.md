@@ -1,13 +1,12 @@
 # Banking App
 
-Aplicatie Spring Boot pentru simularea operatiunilor unui sistem bancar, dezvoltata in cadrul cursului PAOJ (Programare Avansata pe Obiecte in Java).
+Aplicatie Java pentru simularea operatiunilor unui sistem bancar, dezvoltata in cadrul cursului PAOJ (Programare Avansata pe Obiecte in Java).
 
 Aplicatia ruleaza in consola si ofera atat un mod interactiv (meniu), cat si un mod demo automat.
 
 ## Stack
 
 - Java 21
-- Spring Boot 3.5
 - Maven
 
 ## Functionalitati implementate
@@ -52,14 +51,9 @@ Aplicatia ruleaza in consola si ofera atat un mod interactiv (meniu), cat si un 
    cd banking-app
    ```
 
-2. Copiaza fisierul de configurare:
+2. Porneste aplicatia:
    ```bash
-   cp src/main/resources/application.properties.example src/main/resources/application.properties
-   ```
-
-3. Porneste aplicatia:
-   ```bash
-   ./mvnw spring-boot:run
+   ./mvnw compile exec:java
    ```
 
    La pornire vei alege intre **mod interactiv** (meniu in consola) si **demo automat**.
@@ -68,7 +62,7 @@ Aplicatia ruleaza in consola si ofera atat un mod interactiv (meniu), cat si un 
 
 ```bash
 ./mvnw clean install    # build complet
-./mvnw spring-boot:run  # porneste aplicatia
+./mvnw compile exec:java # porneste aplicatia
 ./mvnw test             # ruleaza testele
 ```
 
