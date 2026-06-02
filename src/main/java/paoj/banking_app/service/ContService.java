@@ -2,6 +2,8 @@ package paoj.banking_app.service;
 
 import paoj.banking_app.enums.TipTranzactie;
 import paoj.banking_app.model.*;
+import paoj.banking_app.repository.ClientRepository;
+import paoj.banking_app.repository.ContRepository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -15,11 +17,17 @@ public class ContService
 {
     private Map<String, Cont> conturi;
     private TranzactieService tranzactieService;
+    private ClientRepository clientRepository;
+    private ContRepository contRepository;
+    private AuditService auditService;
 
     public ContService(TranzactieService tranzactieService)
     {
         this.tranzactieService = tranzactieService;
         this.conturi = new HashMap<>();
+        this.clientRepository = ClientRepository.getInstance();
+        this.contRepository = ContRepository.getInstance();
+        this.auditService = AuditService.getInstance();
     }
 
     public Cont deschideCont(Client titular, String tip, String moneda)
@@ -49,6 +57,9 @@ public class ContService
         }
         conturi.put(iban, cont);
         titular.adaugaCont(cont);
+        clientRepository.create(titular);
+        contRepository.create(cont);
+        auditService.log("deschide_cont");
         return cont;
     }
 
@@ -56,16 +67,20 @@ public class ContService
     {
         Cont cont = getCont(iban);
         cont.depune(suma);
+        contRepository.update(cont);
         Tranzactie t = new Tranzactie(suma, LocalDateTime.now(), TipTranzactie.DEPUNERE, cont, null, "Depunere numerar");
         tranzactieService.adaugaTranzactie(t);
+        auditService.log("depune");
     }
 
     public void retrage(String iban, double suma)
     {
         Cont cont = getCont(iban);
         cont.retrage(suma);
+        contRepository.update(cont);
         Tranzactie t = new Tranzactie(suma, LocalDateTime.now(), TipTranzactie.RETRAGERE, cont, null, "Retragere numerar");
         tranzactieService.adaugaTranzactie(t);
+        auditService.log("retrage");
     }
 
     public void transfer(String ibanSursa, String ibanDest, double suma)
@@ -78,39 +93,68 @@ public class ContService
         Cont dest = getCont(ibanDest);
         sursa.retrage(suma);
         dest.depune(suma);
+        contRepository.update(sursa);
+        contRepository.update(dest);
         Tranzactie t = new Tranzactie(suma, LocalDateTime.now(), TipTranzactie.TRANSFER, sursa, dest, "Transfer interbancar");
         tranzactieService.adaugaTranzactie(t);
+        auditService.log("transfer");
     }
 
     public ExtrasDeCont getExtras(String iban, LocalDate start, LocalDate end)
     {
         Cont cont = getCont(iban);
         List<Tranzactie> tranzactiiCont = tranzactieService.getTranzactiiPerioada(iban, start, end);
-        double soldFinal = cont.getSold();
+        double soldFinal = calculeazaSoldLaFinalulPerioadei(cont, end);
         double soldInitial = soldFinal;
         for (Tranzactie t : tranzactiiCont)
         {
-            if (t.getTip() == TipTranzactie.DEPUNERE)
+            soldInitial = anuleazaEfectTranzactie(soldInitial, iban, t);
+        }
+        auditService.log("extras_cont");
+        return new ExtrasDeCont(cont, start, end, tranzactiiCont, soldInitial, soldFinal);
+    }
+
+    private double calculeazaSoldLaFinalulPerioadei(Cont cont, LocalDate end)
+    {
+        double sold = cont.getSold();
+        String iban = cont.getIban();
+        for (Tranzactie tranzactie : tranzactieService.getTranzactii())
+        {
+            LocalDate dataTranzactie = tranzactie.getDataOra().toLocalDate();
+            if (dataTranzactie.isAfter(end))
             {
-                soldInitial -= t.getSuma();
-            }
-            else if (t.getTip() == TipTranzactie.RETRAGERE || t.getTip() == TipTranzactie.PLATA_CARD)
-            {
-                soldInitial += t.getSuma();
-            }
-            else if (t.getTip() == TipTranzactie.TRANSFER)
-            {
-                if (t.getContSursa().getIban().equals(iban))
-                {
-                    soldInitial += t.getSuma();
-                }
-                else
-                {
-                    soldInitial -= t.getSuma();
-                }
+                sold = anuleazaEfectTranzactie(sold, iban, tranzactie);
             }
         }
-        return new ExtrasDeCont(cont, start, end, tranzactiiCont, soldInitial, soldFinal);
+        return sold;
+    }
+
+    private double anuleazaEfectTranzactie(double sold, String iban, Tranzactie tranzactie)
+    {
+        boolean esteSursa = tranzactie.getContSursa().getIban().equals(iban);
+        boolean esteDestinatie = tranzactie.getContDestinatie() != null
+                && tranzactie.getContDestinatie().getIban().equals(iban);
+
+        if (tranzactie.getTip() == TipTranzactie.DEPUNERE && esteSursa)
+        {
+            return sold - tranzactie.getSuma();
+        }
+        if ((tranzactie.getTip() == TipTranzactie.RETRAGERE || tranzactie.getTip() == TipTranzactie.PLATA_CARD) && esteSursa)
+        {
+            return sold + tranzactie.getSuma();
+        }
+        if (tranzactie.getTip() == TipTranzactie.TRANSFER)
+        {
+            if (esteSursa)
+            {
+                return sold + tranzactie.getSuma();
+            }
+            if (esteDestinatie)
+            {
+                return sold - tranzactie.getSuma();
+            }
+        }
+        return sold;
     }
 
     public void calculeazaDobanzi()
@@ -120,8 +164,10 @@ public class ContService
             if (cont instanceof ContEconomii)
             {
                 ((ContEconomii) cont).aplicaDobanda();
+                contRepository.update(cont);
             }
         }
+        auditService.log("calculeaza_dobanzi");
     }
 
     public void calculeazaDobanziLunare()
@@ -132,10 +178,12 @@ public class ContService
             {
                 double dobanda = contEconomii.calculeazaDobandaLunara();
                 contEconomii.aplicaDobandaLunara();
+                contRepository.update(cont);
                 Tranzactie t = new Tranzactie(dobanda, LocalDateTime.now(), TipTranzactie.DEPUNERE, cont, null, "Dobanda lunara aplicata");
                 tranzactieService.adaugaTranzactie(t);
             }
         }
+        auditService.log("calculeaza_dobanzi_lunare");
     }
 
     public void calculeazaDobanziCredit()
@@ -148,11 +196,13 @@ public class ContService
                 if (dobanda > 0)
                 {
                     contCredit.aplicaDobandaLunara();
+                    contRepository.update(cont);
                     Tranzactie t = new Tranzactie(dobanda, LocalDateTime.now(), TipTranzactie.RETRAGERE, cont, null, "Dobanda lunara credit aplicata");
                     tranzactieService.adaugaTranzactie(t);
                 }
             }
         }
+        auditService.log("calculeaza_dobanzi_credit");
     }
 
     public void incaseazaTaxeServicii(Client client, String iban)
@@ -167,10 +217,12 @@ public class ContService
             if (serviciu.isActiv() && serviciu.getCost() > 0)
             {
                 cont.retrage(serviciu.getCost());
+                contRepository.update(cont);
                 Tranzactie t = new Tranzactie(serviciu.getCost(), LocalDateTime.now(), TipTranzactie.RETRAGERE, cont, null, "Taxa serviciu: " + serviciu.getNume());
                 tranzactieService.adaugaTranzactie(t);
             }
         }
+        auditService.log("incaseaza_taxe_servicii");
     }
 
     private Cont getCont(String iban)
@@ -196,6 +248,44 @@ public class ContService
 
     public Map<String, Cont> getConturi()
     {
+        auditService.log("listeaza_conturi");
         return conturi;
+    }
+
+    public List<Cont> citesteConturiDinBazaDeDate()
+    {
+        auditService.log("citeste_conturi");
+        return contRepository.readAll();
+    }
+
+    public Map<String, Double> getSoldTotalPeClientDinBazaDeDate()
+    {
+        auditService.log("raport_sold_total_clienti");
+        return contRepository.readSoldTotalPeClient();
+    }
+
+    public List<Cont> cautaConturiCuSoldPesteDinBazaDeDate(double soldMinim)
+    {
+        auditService.log("cauta_conturi_cu_sold_peste");
+        return contRepository.readConturiCuSoldPeste(soldMinim);
+    }
+
+    public List<RaportClientBancar> getRaportClientiCuConturiSiCarduriDinBazaDeDate()
+    {
+        auditService.log("raport_clienti_conturi_carduri");
+        return contRepository.readRaportClientiCuConturiSiCarduri();
+    }
+
+    public void actualizeazaCont(Cont cont)
+    {
+        contRepository.update(cont);
+        auditService.log("actualizeaza_cont");
+    }
+
+    public void stergeCont(String iban)
+    {
+        contRepository.delete(iban);
+        conturi.remove(iban);
+        auditService.log("sterge_cont");
     }
 }

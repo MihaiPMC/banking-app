@@ -9,10 +9,12 @@ import java.util.TreeMap;
 public class ServiciuBancarService
 {
     private TreeMap<String, ServiciuBancar> serviciiDisponibile;
+    private AuditService auditService;
 
     public ServiciuBancarService()
     {
         this.serviciiDisponibile = new TreeMap<>();
+        this.auditService = AuditService.getInstance();
         initializeazaServicii();
     }
 
@@ -52,6 +54,7 @@ public class ServiciuBancarService
         }
         ServiciuBancar serviciuNou = new ServiciuBancar(disponibil.getNume(), disponibil.getTip(), disponibil.getCost(), true);
         client.adaugaServiciu(serviciuNou);
+        auditService.log("aplica_serviciu");
     }
 
     public void dezactiveazaServiciu(Client client, String numeServiciu)
@@ -69,6 +72,7 @@ public class ServiciuBancarService
                     throw new IllegalStateException("Serviciul '" + numeServiciu + "' este deja inactiv.");
                 }
                 s.setActiv(false);
+                auditService.log("dezactiveaza_serviciu");
                 return;
             }
         }
@@ -77,6 +81,7 @@ public class ServiciuBancarService
 
     public TreeMap<String, ServiciuBancar> getServiciiDisponibile()
     {
+        auditService.log("citeste_servicii_disponibile");
         return serviciiDisponibile;
     }
 }

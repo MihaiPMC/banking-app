@@ -1,0 +1,3 @@
+db.url=jdbc:postgresql://host:port/postgres?sslmode=require
+db.user=username
+db.password=password

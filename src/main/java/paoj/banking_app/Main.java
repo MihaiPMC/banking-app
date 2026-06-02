@@ -16,6 +16,7 @@ public class Main
 {
     private static final Scanner scanner = new Scanner(System.in);
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+    private static final DateTimeFormatter DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
 
     private static TranzactieService tranzactieService;
     private static ContService contService;
@@ -199,6 +200,41 @@ public class Main
             System.out.println("  " + t);
         }
 
+        System.out.println("\n=== 15. RAPOARTE DIN BAZA DE DATE ===");
+        System.out.println("-- Sold total pe client:");
+        for (Map.Entry<String, Double> entry : contService.getSoldTotalPeClientDinBazaDeDate().entrySet())
+        {
+            System.out.printf("  %-30s | %.2f RON%n", entry.getKey(), entry.getValue());
+        }
+        System.out.println("-- Conturi cu sold peste 3000 RON:");
+        for (Cont c : contService.cautaConturiCuSoldPesteDinBazaDeDate(3000))
+        {
+            System.out.printf("  %-12s | %s | %.2f %s%n", c.getClass().getSimpleName(), c.getIban(), c.getSold(), c.getMoneda());
+        }
+        System.out.println("-- Volum tranzactii pe tip:");
+        for (Map.Entry<TipTranzactie, Double> entry : tranzactieService.getVolumTranzactiiPeTipDinBazaDeDate().entrySet())
+        {
+            System.out.printf("  %-12s | %.2f RON%n", entry.getKey(), entry.getValue());
+        }
+        System.out.println("-- Tranzactii peste 1000 RON:");
+        for (Tranzactie t : tranzactieService.cautaTranzactiiMariDinBazaDeDate(1000))
+        {
+            System.out.println("  " + t);
+        }
+        System.out.println("-- Raport clienti, conturi si carduri:");
+        for (RaportClientBancar raport : contService.getRaportClientiCuConturiSiCarduriDinBazaDeDate())
+        {
+            System.out.printf("  %-30s | conturi: %2d | carduri: %2d | sold total: %.2f RON%n",
+                    raport.getClient(), raport.getNumarConturi(), raport.getNumarCarduri(), raport.getSoldTotal());
+        }
+        System.out.println("-- Tranzactii cu clienti sursa/destinatie:");
+        for (RaportTranzactieClient raport : tranzactieService.getRaportTranzactiiCuClientiDinBazaDeDate(100))
+        {
+            String destinatie = raport.getClientDestinatie() == null ? "-" : raport.getClientDestinatie();
+            System.out.printf("  %-12s | %10.2f | sursa: %-25s | destinatie: %s%n",
+                    raport.getTip(), raport.getSuma(), raport.getClientSursa(), destinatie);
+        }
+
         System.out.println("\n=== SERVICII DISPONIBILE IN BANCA (sortate alfabetic) ===");
         for (ServiciuBancar s : serviciuBancarService.getServiciiDisponibile().values())
         {
@@ -229,8 +265,6 @@ public class Main
         System.out.println("║  0. Iesire                   ║");
         System.out.println("╚══════════════════════════════╝");
     }
-
-    // ─── MENIU CLIENTI ───────────────────────────────────────────────────────
 
     private static void meniuClienti()
     {
@@ -336,8 +370,6 @@ public class Main
                     rang++, c.getPrenume() + " " + c.getNume(), c.getSoldTotal());
         }
     }
-
-    // ─── MENIU CONTURI ───────────────────────────────────────────────────────
 
     private static void meniuConturi()
     {
@@ -534,8 +566,6 @@ public class Main
         }
     }
 
-    // ─── MENIU CARDURI ───────────────────────────────────────────────────────
-
     private static void meniuCarduri()
     {
         boolean running = true;
@@ -639,8 +669,6 @@ public class Main
         }
     }
 
-    // ─── MENIU TRANZACTII ────────────────────────────────────────────────────
-
     private static void meniuTranzactii()
     {
         boolean running = true;
@@ -741,14 +769,12 @@ public class Main
         {
             System.out.printf("  %-12s | %-19s | %10.2f | %-24s | %s%n",
                     t.getTip(),
-                    t.getDataOra().toString().replace("T", " ").substring(0, 19),
+                    t.getDataOra().format(DATE_TIME_FORMAT),
                     t.getSuma(),
                     t.getContSursa().getIban(),
                     t.getDescriere());
         }
     }
-
-    // ─── MENIU SERVICII BANCARE ──────────────────────────────────────────────
 
     private static void meniuServicii()
     {
@@ -865,8 +891,6 @@ public class Main
             System.out.println("[!] " + e.getMessage());
         }
     }
-
-    // ─── UTILITARE INPUT ─────────────────────────────────────────────────────
 
     private static String citesteString(String prompt)
     {

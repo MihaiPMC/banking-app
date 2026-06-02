@@ -5,10 +5,13 @@ import paoj.banking_app.enums.TipTranzactie;
 import paoj.banking_app.model.*;
 import paoj.banking_app.model.ContCredit;
 import paoj.banking_app.model.ContCurent;
+import paoj.banking_app.repository.CardRepository;
+import paoj.banking_app.repository.ContRepository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
@@ -17,12 +20,18 @@ public class CardService
     private Map<String, Card> carduri;
     private ContService contService;
     private TranzactieService tranzactieService;
+    private CardRepository cardRepository;
+    private ContRepository contRepository;
+    private AuditService auditService;
 
     public CardService(ContService contService, TranzactieService tranzactieService)
     {
         this.contService = contService;
         this.tranzactieService = tranzactieService;
         this.carduri = new HashMap<>();
+        this.cardRepository = CardRepository.getInstance();
+        this.contRepository = ContRepository.getInstance();
+        this.auditService = AuditService.getInstance();
     }
 
     public Card emiteCard(String iban, String tipCard)
@@ -57,6 +66,8 @@ public class CardService
             throw new IllegalArgumentException("Tip card necunoscut: " + tipCard + ". Valori acceptate: DEBIT, CREDIT.");
         }
         carduri.put(numarCard, card);
+        cardRepository.create(card);
+        auditService.log("emite_card");
         return card;
     }
 
@@ -68,6 +79,8 @@ public class CardService
             throw new IllegalStateException("Cardul este deja blocat.");
         }
         card.setStatus(StatusCard.BLOCAT);
+        cardRepository.update(card);
+        auditService.log("blocheaza_card");
     }
 
     public void deblocheazaCard(String numarCard)
@@ -78,6 +91,8 @@ public class CardService
             throw new IllegalStateException("Cardul expirat nu poate fi deblocat.");
         }
         card.setStatus(StatusCard.ACTIV);
+        cardRepository.update(card);
+        auditService.log("deblocheaza_card");
     }
 
     public void platesteCuCardul(String numarCard, double suma, String descriere)
@@ -98,8 +113,10 @@ public class CardService
         }
         Cont cont = card.getContAsociat();
         cont.retrage(suma);
+        contRepository.update(cont);
         Tranzactie t = new Tranzactie(suma, LocalDateTime.now(), TipTranzactie.PLATA_CARD, cont, null, descriere);
         tranzactieService.adaugaTranzactie(t);
+        auditService.log("plateste_cu_cardul");
     }
 
     private Card getCard(String numarCard)
@@ -131,6 +148,26 @@ public class CardService
 
     public Map<String, Card> getCarduri()
     {
+        auditService.log("listeaza_carduri");
         return carduri;
+    }
+
+    public List<Card> citesteCarduriDinBazaDeDate()
+    {
+        auditService.log("citeste_carduri");
+        return cardRepository.readAll();
+    }
+
+    public void actualizeazaCard(Card card)
+    {
+        cardRepository.update(card);
+        auditService.log("actualizeaza_card");
+    }
+
+    public void stergeCard(String numarCard)
+    {
+        cardRepository.delete(numarCard);
+        carduri.remove(numarCard);
+        auditService.log("sterge_card");
     }
 }

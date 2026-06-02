@@ -7,7 +7,8 @@ Aplicatia ruleaza in consola si ofera atat un mod interactiv (meniu), cat si un 
 ## Stack
 
 - Java 21
-- Maven
+- PostgreSQL
+- JDBC
 
 ## Functionalitati implementate
 
@@ -43,28 +44,30 @@ Aplicatia ruleaza in consola si ofera atat un mod interactiv (meniu), cat si un 
 - Dezactivare serviciu pentru un client
 - Serviciile sunt stocate sortat alfabetic (TreeMap)
 
-## Setup local
+### Persistenta si audit
+- Persistenta in PostgreSQL prin JDBC simplu
+- CRUD pentru clienti, conturi, carduri si tranzactii
+- Interogari mai complexe cu JOIN, LEFT JOIN, GROUP BY, SUM, COUNT si LIMIT
+- Audit CSV pentru actiunile executate
 
-1. Cloneaza repository-ul:
-   ```bash
-   git clone https://github.com/MihaiPMC/banking-app.git
-   cd banking-app
+## Setup local in IntelliJ
+
+1. Deschide folderul proiectului in IntelliJ.
+
+2. Adauga driverul PostgreSQL din `lib/postgresql-42.7.7.jar` ca library in proiect.
+
+3. Copiaza `src/main/resources/application.properties.example` in `src/main/resources/application.properties`.
+
+4. Completeaza datele bazei de date in `application.properties`.
+
+5. Creeaza tabelele in Supabase folosind scriptul:
+   ```text
+   database/schema.sql
    ```
 
-2. Porneste aplicatia:
-   ```bash
-   ./mvnw compile exec:java
-   ```
+6. Ruleaza clasa `paoj.banking_app.Main` din IntelliJ.
 
    La pornire vei alege intre **mod interactiv** (meniu in consola) si **demo automat**.
-
-## Comenzi utile
-
-```bash
-./mvnw clean install    # build complet
-./mvnw compile exec:java # porneste aplicatia
-./mvnw test             # ruleaza testele
-```
 
 ## Structura proiect
 
@@ -72,9 +75,12 @@ Aplicatia ruleaza in consola si ofera atat un mod interactiv (meniu), cat si un 
 src/main/java/paoj/banking_app/
 ├── model/      - Persoana, Client, Angajat, Cont, ContCurent, ContEconomii,
 │                 ContCredit, Card, CardDebit, CardCredit, Tranzactie,
-│                 ExtrasDeCont, ServiciuBancar
+│                 ExtrasDeCont, ServiciuBancar, RaportClientBancar,
+│                 RaportTranzactieClient
 ├── enums/      - TipTranzactie, TipServiciu, StatusCard
+├── database/   - conexiune JDBC
+├── repository/ - repository-uri CRUD JDBC
 ├── service/    - ClientService, ContService, CardService,
-│                 TranzactieService, ServiciuBancarService
+│                 TranzactieService, ServiciuBancarService, AuditService
 └── Main.java   - punct de intrare cu meniu interactiv si demo automat
 ```

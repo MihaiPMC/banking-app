@@ -42,6 +42,11 @@ public class Tranzactie implements Comparable<Tranzactie>
         return id;
     }
 
+    public void setId(String id)
+    {
+        this.id = id;
+    }
+
     public double getSuma()
     {
         return suma;
