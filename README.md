@@ -71,6 +71,19 @@ Aplicatia ruleaza in consola si ofera atat un mod interactiv (meniu), cat si un 
 
    La pornire vei alege intre **mod interactiv** (meniu in consola) si **demo automat**.
 
+## Exemplu de rulare
+
+Alege opțiunea `2` pentru a executa demo-ul automat pe o bază locală de test. Demo-ul adaugă clienți și înregistrează operațiuni, apoi afișează un sumar. Fragment dintr-o rulare cu o bază PostgreSQL nouă:
+
+```text
+=== SUMAR CONTURI ION ===
+  ContCurent      | sold:    3209.50 RON | comision/dobanda: 5.00
+  ContEconomii    | sold:   10029.17 RON | comision/dobanda: 0.00
+  ContCredit      | sold:    -810.00 RON | comision/dobanda: 15.00
+
+Demo finalizat cu succes.
+```
+
 ## Structura proiect
 
 ```
