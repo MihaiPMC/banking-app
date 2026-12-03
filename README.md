@@ -50,7 +50,9 @@ Aplicatia ruleaza in consola si ofera atat un mod interactiv (meniu), cat si un 
 - Interogari mai complexe cu JOIN, LEFT JOIN, GROUP BY, SUM, COUNT si LIMIT
 - Audit CSV pentru actiunile executate
 
-## Setup local in IntelliJ
+[Cerințele proiectului PAOJ](docs/cerinte-proiect.pdf)
+
+## Rulare locală în IntelliJ
 
 1. Deschide folderul proiectului in IntelliJ.
 
@@ -60,7 +62,7 @@ Aplicatia ruleaza in consola si ofera atat un mod interactiv (meniu), cat si un 
 
 4. Completeaza datele bazei de date in `application.properties`.
 
-5. Creeaza tabelele in Supabase folosind scriptul:
+5. Creează tabelele într-o bază de date PostgreSQL locală sau în Supabase folosind scriptul:
    ```text
    database/schema.sql
    ```
@@ -68,6 +70,19 @@ Aplicatia ruleaza in consola si ofera atat un mod interactiv (meniu), cat si un 
 6. Ruleaza clasa `paoj.banking_app.Main` din IntelliJ.
 
    La pornire vei alege intre **mod interactiv** (meniu in consola) si **demo automat**.
+
+## Exemplu de rulare
+
+Alege opțiunea `2` pentru a executa demo-ul automat pe o bază locală de test. Demo-ul adaugă clienți și înregistrează operațiuni, apoi afișează un sumar. Fragment dintr-o rulare cu o bază PostgreSQL nouă:
+
+```text
+=== SUMAR CONTURI ION ===
+  ContCurent      | sold:    3209.50 RON | comision/dobanda: 5.00
+  ContEconomii    | sold:   10029.17 RON | comision/dobanda: 0.00
+  ContCredit      | sold:    -810.00 RON | comision/dobanda: 15.00
+
+Demo finalizat cu succes.
+```
 
 ## Structura proiect
 
