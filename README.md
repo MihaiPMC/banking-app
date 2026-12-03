@@ -50,7 +50,9 @@ Aplicatia ruleaza in consola si ofera atat un mod interactiv (meniu), cat si un 
 - Interogari mai complexe cu JOIN, LEFT JOIN, GROUP BY, SUM, COUNT si LIMIT
 - Audit CSV pentru actiunile executate
 
-## Setup local in IntelliJ
+[Cerințele proiectului PAOJ](docs/cerinte-proiect.pdf)
+
+## Rulare locală în IntelliJ
 
 1. Deschide folderul proiectului in IntelliJ.
 
@@ -60,7 +62,7 @@ Aplicatia ruleaza in consola si ofera atat un mod interactiv (meniu), cat si un 
 
 4. Completeaza datele bazei de date in `application.properties`.
 
-5. Creeaza tabelele in Supabase folosind scriptul:
+5. Creează tabelele într-o bază de date PostgreSQL locală sau în Supabase folosind scriptul:
    ```text
    database/schema.sql
    ```
